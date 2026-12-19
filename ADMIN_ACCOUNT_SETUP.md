@@ -1,15 +1,20 @@
 # Creating the client's first admin
 
-The admin role is `app_metadata.role = "admin"` (kept from your design). `app_metadata`
-can only be written with the service-role key, so customers/users cannot give it to themselves.
+The reusable installer uses the `public.admins` table. An admin is a Supabase Auth user whose UUID is present in that table.
 
-1. Supabase > Authentication > Providers > Email: **turn OFF "Allow new users to sign up"**
-   (extra protection; the role check already blocks non-admins).
-2. Supabase > Authentication > Users > **Add user > Create new user**. Enter the client's email and
-   a strong password, tick **Auto Confirm User**. Copy the user's **UUID**.
-3. On your own computer, in the backend folder, with a `.env` holding that client's
-   `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`:
-   `node make-admin.js <the-user-uuid>`
-   (Or in the SQL editor: `update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"role":"admin"}' where id = '<uuid>';`)
-4. Sign out and in again (the role lives in the login token). Open `/admin.html`.
-5. Never paste the service-role key into any HTML/JS file or chat. `.env` is git-ignored.
+1. Supabase > Authentication > Users > **Add user > Create new user**.
+2. Enter the client's email and a strong password. Confirm the user if required.
+3. Copy the user's UUID.
+4. In Supabase > SQL Editor, run (replace the UUID):
+
+```sql
+insert into public.admins (user_id)
+values ('00000000-0000-0000-0000-000000000000')
+on conflict (user_id) do nothing;
+```
+
+5. Sign in at the admin interface. The frontend's `public.is_admin()` check should now return true for that user.
+
+You can disable public email signups in Authentication settings if customers do not need accounts. This is recommended for a storefront that uses guest checkout.
+
+**Security:** the browser cannot insert or update rows in `public.admins`. Only a trusted project owner/developer should add admin UUIDs. Never expose the Supabase service_role/secret key in HTML or JavaScript.

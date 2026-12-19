@@ -1,14 +1,79 @@
-# Onboarding a new client (about 30 minutes)
+# New client onboarding (reusable Supabase setup)
 
-1. Client creates Supabase + Resend accounts and invites you (or shares keys safely).
-2. Supabase > SQL Editor: run `sql/01_fresh_install.sql`.
-3. Edit `products_template.csv` to the client's catalogue. Table Editor > products > Import CSV.
-   **`id`, `name`, `price` must match the storefront `js/products.js` exactly**: the backend charges the
-   database price and rejects any id that is missing or `active=false`.
-4. Create the admin user (see `ADMIN_ACCOUNT_SETUP.md`).
-5. Resend: create API key. Note the account email.
-6. Render: new Web Service from the backend repo; `npm install` / `npm start`; set the env vars from `RENDER_ENV_VARS.md`.
-7. Frontend copy: edit `js/config.js` (name, phone, email, Render URL, Supabase URL + anon key), `js/products.js`, images, `assets/images/qr.jpg`, about/contact copy in `index.html`, colours in `css/variables.css`.
-8. Netlify: deploy the frontend; put its URL into Render `FRONTEND_URL`; redeploy Render.
-9. Test: COD order, bank order with screenshot, check the client's inbox, log in at `/admin.html`, verify payment, mark Completed, confirm revenue moves.
-10. Add the `/health` pinger. Hand over.
+Use a **separate Supabase project for each client**. Run the fresh installer once in that client's empty project.
+
+## 1. Create the client's services
+
+1. Create a Supabase organization/project for the client.
+2. Invite the developer account with the minimum access needed.
+3. Record the Project URL and anon/publishable key for the frontend.
+4. Keep the service_role/secret key server-side only (Render environment variables).
+5. Create the client's Resend account and verify their sending domain when they need customer emails.
+
+## 2. Install the database and storage
+
+1. Open Supabase > SQL Editor > New query.
+2. Paste and run `sql/01_fresh_install.sql`.
+3. Confirm these tables exist: `products`, `product_media`, `orders`, `reviews`, `admins`.
+4. Confirm these Storage buckets exist:
+   - `product-media` — public product images, product videos, banners and lookbook media.
+   - `payment-screenshots` — private payment proofs. Do not make this bucket public.
+
+The installer is designed for a **new, empty project** and is safe to re-run. It is not a migration for a live/older schema. For an existing client project, inspect its schema and use a migration instead.
+
+## 3. Add products and media
+
+1. Import the client's catalogue using `products_template.csv` (or enter rows in Table Editor).
+2. Upload files in Storage > `product-media`. Use consistent object paths, for example:
+   - `products/hoodie-black/front.webp`
+   - `products/hoodie-black/back.webp`
+   - `videos/hoodie-black/demo.mp4`
+   - `lookbook/winter/campaign-01.webp`
+3. Add one `product_media` row per product image/video:
+   - `product_id`: exact matching product ID
+   - `object_path`: exact path inside `product-media` (do not paste the full public URL)
+   - `media_type`: `image` or `video`
+   - `alt_text`: useful image description
+   - `sort_order`: 0, 1, 2...
+4. The frontend gets the public URL from the bucket + `object_path`. Never hardcode each client's product-image URLs in the reusable source code.
+
+Example row:
+
+```sql
+insert into public.product_media
+  (product_id, object_path, media_type, alt_text, sort_order)
+values
+  ('hoodie-black', 'products/hoodie-black/front.webp', 'image', 'Black hoodie front', 0);
+```
+
+For banners/lookbook media that are not attached to a product, upload them to the same public bucket and keep their paths in the client's store configuration (or add a dedicated content table later).
+
+## 4. Create the first admin
+
+Follow `ADMIN_ACCOUNT_SETUP.md`. Do not enable public admin registration.
+
+## 5. Configure the backend
+
+Deploy the backend for this client and set the variables in `RENDER_ENV_VARS.md`. The backend uses the service_role key and is responsible for order creation and private payment-proof uploads. Never put that key in the frontend.
+
+## 6. Configure and deploy the frontend
+
+Set the client's branding, contact details, Supabase URL, anon/publishable key and backend URL in the frontend configuration. Product catalogue and product media should load from Supabase, not from a per-client local images folder.
+
+Deploy the frontend to Netlify, set its exact URL in the backend's `FRONTEND_URL`, then redeploy the backend.
+
+## 7. Test before handover
+
+- Public visitor can see active products and their images/videos.
+- Inactive products and their media are not visible to public visitors.
+- Admin can add/edit products and upload/delete product media.
+- Public visitor cannot upload, replace or delete product media.
+- Public visitor cannot read orders or payment screenshots.
+- Admin can read orders and private payment screenshots.
+- Test a COD order and a bank-transfer order end-to-end.
+- Test review submission and admin moderation.
+- Confirm no service_role/secret key appears in frontend files or browser requests.
+
+## Per-client values to change
+
+Store name, logo, colours, contact details, payment QR, Supabase project URL/key, backend URL, Resend credentials, catalogue, and public media. The SQL schema and storage layout stay the same for every new client.
