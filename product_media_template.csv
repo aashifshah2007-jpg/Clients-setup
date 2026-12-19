@@ -1,0 +1,4 @@
+product_id,object_path,media_type,alt_text,sort_order
+hoodie-black,products/hoodie-black/front.webp,image,Black hoodie front,0
+hoodie-black,products/hoodie-black/back.webp,image,Black hoodie back,1
+hoodie-black,videos/hoodie-black/demo.mp4,video,Black hoodie product video,2
