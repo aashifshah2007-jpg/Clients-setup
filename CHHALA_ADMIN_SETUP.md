@@ -1,8 +1,8 @@
 # CHHALA Admin Integration
 
 The CHHALA-specific admin implementation lives in:
-- Frontend: `aashifshah2007-jpg/Chhala-frontend-` branch `feat/chhala-admin-dashboard`
-- Backend: `aashifshah2007-jpg/Chhala-backend` branch `feat/chhala-admin-api`
+- Frontend: `aashifshah2007-jpg/Chhala-frontend-` branch `main`
+- Backend: `aashifshah2007-jpg/Chhala-backend` branch `main`
 - Supabase migration: `supabase/chhala-admin-migration.sql` in the frontend repository.
 
 ## Important: do not use the BASEIC fresh-install schema for CHHALA
@@ -31,3 +31,15 @@ The CHHALA backend admin endpoints are written against that schema and the exist
 
 ## Reporting rules
 Sales reports include only orders with payment status `Verified` and order status `Completed`. Revenue is calculated from each order item's stored unit price multiplied by quantity. Rankings are by revenue; the dashboard separately displays units sold.
+
+## Current CHHALA media catalogue
+
+The current storefront catalogue is based on the supplied 71-record media manifest in the frontend repository:
+- 10 sellable collections across Bags, Gloves and Jackets.
+- 3 editorial lookbook collections.
+- Full-size image and thumbnail object paths are listed in `data/chhala-media-manifest.json`.
+- Upload files to the public `product-images` Storage bucket while preserving the manifest paths.
+- After the base schema and admin/order migration are in place, run `supabase/chhala-manifest-catalogue.sql` from the frontend repository.
+- The migration deactivates the old sample hoodie/tee items without deleting historical orders.
+
+See `CHHALA-MANIFEST-SETUP.md` in the frontend repository for the complete order of operations and configuration checklist. Product prices remain unset until the store owner supplies the real NPR prices; do not enable checkout until prices have been entered and tested.
