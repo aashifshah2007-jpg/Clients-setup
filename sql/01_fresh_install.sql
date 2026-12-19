@@ -135,6 +135,9 @@ revoke all on public.products, public.product_media, public.orders,
 
 grant select on public.products, public.product_media, public.reviews to anon, authenticated;
 grant insert on public.reviews to anon, authenticated;
+-- Admin capabilities are still restricted by the RLS policies below.
+grant insert, update, delete on public.products, public.product_media to authenticated;
+grant update, delete on public.reviews to authenticated;
 grant select, update on public.orders to authenticated;
 grant select on public.admins to authenticated;
 
