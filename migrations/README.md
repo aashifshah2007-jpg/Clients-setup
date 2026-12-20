@@ -1,0 +1,3 @@
+# Supabase migration implementation area
+
+This directory will contain the ordered, client-neutral migrations for a fresh project. Before producing the installer, inventory every table, column, index, trigger, function/RPC, RLS policy, Storage bucket, and dependency used by both the frontend and backend. Keep separate migration paths for fresh installs and upgrades. Never run the BASEIC-style `sql/01_fresh_install.sql` against CHHALA's existing database.
