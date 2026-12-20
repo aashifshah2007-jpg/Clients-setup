@@ -1,0 +1,3 @@
+# Backend implementation area
+
+The reusable backend will be organized here after endpoint and database dependencies are mapped. Planned modules: application bootstrap, environment/config validation, middleware, public/admin routes, controllers, business services, Supabase repositories, storage helpers, and tests. Preserve endpoint paths, request/response shapes, authorization, rate limits, and upload validation.
