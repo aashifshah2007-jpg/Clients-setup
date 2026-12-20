@@ -1,0 +1,3 @@
+# Frontend implementation area
+
+The production-ready reusable frontend will be organized here after the reference snapshot has been inventoried. Keep the existing public entry points and URLs compatible until regression tests prove a safe migration. Planned modules: app shell, storefront pages, admin pages, shared UI components, API/data clients, and a separate design system. Do not move or delete source files until imports, asset paths, routes, and tests are mapped.
