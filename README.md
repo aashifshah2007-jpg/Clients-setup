@@ -1,41 +1,32 @@
 # Reusable client storefront setup
 
-This repository is the repeatable setup guide and Supabase database/storage installer for client storefronts.
+This repository is the shared foundation for repeatable client storefront projects. Each client must have an isolated Supabase project, independent secrets, branding, products, media and orders.
 
-## Core idea
+## Reusable implementation branches
 
-Use a separate Supabase project for each client, but keep the database schema and Storage layout consistent.
+- `frontend-reusable`: storefront and admin UI extraction. Current status and feature contract: [frontend-reusable/CHHALA_BASELINE_AND_EXTRACTION.md](frontend-reusable/CHHALA_BASELINE_AND_EXTRACTION.md).
+- `backend-reusable`: API and business-logic extraction. Current status and security contract: [backend-reusable/CHHALA_BASELINE_AND_EXTRACTION.md](backend-reusable/CHHALA_BASELINE_AND_EXTRACTION.md).
+- `supabase-reusable`: schema, RLS, Storage and RPC extraction. Current status and schema/security contract: [supabase-reusable/CHHALA_SCHEMA_AND_SECURITY_BASELINE.md](supabase-reusable/CHHALA_SCHEMA_AND_SECURITY_BASELINE.md).
 
-- `sql/01_fresh_install.sql` — fresh-project installer (tables, RLS, public product media bucket, private payment screenshot bucket).
-- `sql/02_migrate_existing.sql` — legacy migration only; do not run on a brand-new project.
-- `sql/03_anonymize_orders.sql` — optional order anonymisation utility; review its retention behaviour before enabling.
-- `products_template.csv` — basic product import template.
-- `ADMIN_ACCOUNT_SETUP.md` — create the first admin safely.
-- `ONBOARDING_NEW_CLIENT.md` — full per-client setup checklist.
-- `RENDER_ENV_VARS.md` — backend environment variables.
+These branches now document the current CHHALA main-branch baseline. They are **not yet complete runnable reusable implementations**; the source modules and executable migration set still need to be extracted and tested.
 
-## Storage convention
+## Important schema distinction
 
-Public bucket: `product-media`
+The root `sql/01_fresh_install.sql` is a generic storefront schema using `product_media`. It is not the current CHHALA schema, which uses `product_images` and additional order, inventory, review, idempotency and abuse-protection contracts. Do not run the generic installer against CHHALA or treat it as a substitute for the CHHALA migration chain.
 
-- `products/<product-id>/front.webp`
-- `products/<product-id>/back.webp`
-- `videos/<product-id>/demo.mp4`
-- `lookbook/<collection>/<filename>`
+Before using the root SQL installer for a new client, review its grants, RLS policies, SECURITY DEFINER functions and Storage policies against the current security baseline. Do not use `sql/02_migrate_existing.sql` as a universal migration; it is a legacy migration for its documented schema only.
 
-Private bucket: `payment-screenshots`
+## Per-client isolation
 
-- Uploaded by the trusted backend using the service_role key.
-- Readable only by authenticated admins through RLS.
+- One Supabase project per client.
+- One backend deployment/configuration per client unless a deliberately tenant-isolated architecture is implemented and audited.
+- Separate service-role secrets, email credentials, domains, storage objects and admin allowlists.
+- No client should be able to read another client's customers, orders, payment proofs, products or media.
 
-Product media metadata belongs in `public.product_media`; save the object path, not a manually copied public URL. The frontend constructs the public URL using the Supabase Storage client.
+## Credentials
 
-## Security rules
+- Browser: Supabase URL + publishable/anon key only.
+- Backend: service-role/secret key in the server environment only.
+- Never commit secrets or copy a production client configuration into a reusable template.
 
-- Frontend: Supabase URL + anon/publishable key only.
-- Backend: service_role/secret key in server environment variables only.
-- Do not make the payment screenshot bucket public.
-- Do not enable public admin registration.
-- Run the fresh installer only on a new, empty Supabase project.
-
-See [ONBOARDING_NEW_CLIENT.md](ONBOARDING_NEW_CLIENT.md) to set up a client from scratch.
+See [ONBOARDING_NEW_CLIENT.md](ONBOARDING_NEW_CLIENT.md) for the client setup checklist.
