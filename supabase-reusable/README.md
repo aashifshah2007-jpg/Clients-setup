@@ -1,39 +1,26 @@
 # Supabase reusable
 
-This branch contains the reusable database, Auth, Storage, policies, and migrations for client storefronts.
+This branch is the target for reusable database schema, Auth, Storage, policies and migrations for client storefronts.
 
-## Source of truth for the reference implementation
+## Current status
 
-- Frontend repository: https://github.com/aashifshah2007-jpg/Chhala-frontend-
-- Reference branch: `refactor/client-setup-and-project-structure`
-- Reference commit: `bf0976d45459a5460a2cfdf7aff8bcd6bb0023ff`
-- Backend repository: https://github.com/aashifshah2007-jpg/Chhala-backend
-- Reference branch: `refactor/client-setup-and-project-structure`
-- Reference commit: `96027eee6166341345cb747d7c8a681a4d875dc7`
+The branch contains the CHHALA schema/security baseline in [CHHALA_SCHEMA_AND_SECURITY_BASELINE.md](CHHALA_SCHEMA_AND_SECURITY_BASELINE.md), but it is **not yet a complete executable migration set**. Do not run it as SQL.
+
+## Current source of truth
+
+- Backend: https://github.com/aashifshah2007-jpg/Chhala-backend (main, `49b0ac048edd57a33f2b652bd3ae99d08f73cca6`)
+- Frontend: https://github.com/aashifshah2007-jpg/Chhala-frontend- (main, `ecd4d30d0df141e0b1fd04802a60ec2d50a32886`)
 
 ## Critical compatibility rule
 
-The existing CHHALA database is not interchangeable with the separate BASEIC-style installer currently in the parent Clients-setup repository. CHHALA uses its own products, product_images, admins, reviews, orders, storefront settings, inventory, and product-images Storage contracts. Do not run the BASEIC fresh-install SQL against an existing CHHALA project.
-
-## Required preservation
-
-Preserve every table, column, index, trigger, function/RPC, RLS policy, Storage bucket, and migration needed by the backend and frontend. Add migrations for changes; never silently assume a schema change.
-
-## Reusable setup goal
-
-A new client should be able to create a fresh Supabase project, run the documented ordered migrations, configure the public frontend key and server-only service-role key, then add their own images and product data. No CHHALA sample products, brand content, URLs, or credentials should be seeded.
+CHHALA uses `products`, `product_images`, `orders`, `reviews`, `admins`, inventory/review-contact/rate-limit tables, privileged RPCs and the `product-images` / `payment-screenshots` buckets. The root generic `sql/01_fresh_install.sql` defines a different `product_media` schema and must not be run against CHHALA.
 
 ## Security
 
-- Browser: publishable/anon key only.
-- Backend: service-role/secret key only.
-- Private payment evidence stays in a private bucket.
-- Public users must not read orders or private payment evidence.
-- Admin access must be allowlisted/role-controlled; never enable public admin registration.
+- Browser: public Supabase URL + publishable/anon key only.
+- Backend: service-role/secret key only, held in server environment variables.
+- Public product media only in the public bucket; payment evidence remains private.
+- RLS on every exposed table, least-privilege grants and explicit RPC EXECUTE permissions.
+- Admin authorization is verified by the backend against Supabase Auth and the admins allowlist.
 
-## Completion checks
-
-- Fresh-project installation succeeds in documented order.
-- Existing CHHALA data is not modified by the reusable installer.
-- RLS and Storage access tests cover public, authenticated, and admin roles.
-- Backend RPC dependencies are included and documented.
+See the baseline document for the complete table/RPC/storage inventory and migration work. Build and test an ordered migration set on a disposable client project before production use.
