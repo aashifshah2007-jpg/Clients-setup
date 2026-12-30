@@ -1,30 +1,27 @@
 # Frontend reusable
 
-This branch contains the reusable storefront and admin interface extracted from CHHALA.
+This branch is the target for the reusable storefront and admin interface extracted from CHHALA.
 
-## Source of truth for the reference implementation
+## Current status
+
+The branch currently contains the extraction specification in [CHHALA_BASELINE_AND_EXTRACTION.md](CHHALA_BASELINE_AND_EXTRACTION.md), but it is **not yet a runnable extracted frontend**. Do not deploy this branch as an application.
+
+## Current source of truth
 
 - Repository: https://github.com/aashifshah2007-jpg/Chhala-frontend-
-- Reference branch: `refactor/client-setup-and-project-structure`
-- Reference commit: `bf0976d45459a5460a2cfdf7aff8bcd6bb0023ff`
+- Branch: `main`
+- Audited commit: `ecd4d30d0df141e0b1fd04802a60ec2d50a32886`
 
-## Required preservation
+The older reference branch/commit previously listed here is not the current baseline.
 
-The reusable frontend must retain every current customer-facing and admin feature, including storefront pages, product catalogue and detail views, cart, checkout, order submission, reviews, lookbook, hero slider, animations, responsive behaviour, admin authentication, product and inventory management, orders, review moderation, sales analytics, storefront CMS, and media uploads.
+## Preserve
 
-Do not delete or simplify a feature while reorganizing. First preserve and inventory the source, then move code into clearly named modules with compatibility entry points.
+Storefront pages, catalogue/product detail, search/filter/sort, cart, COD/bank checkout and proof preparation, reviews, lookbook/editorial pages, motion/hero, responsive styles, admin auth, dashboard, orders, products/media, inventory, review moderation, sales analytics and storefront CMS.
 
-## Design separation
+## Separation
 
-All visual tokens, layouts, component styling, responsive rules, and motion styles belong in a dedicated design layer. Business logic and data access must not be embedded in CSS or visual-only components.
+Move client name, copy, theme, contact details, URLs, public Supabase settings, bucket names and feature flags into validated client configuration. Keep business logic independent from theme and content. Never include service-role or other secret keys in browser assets.
 
-## Client values
+## Completion gates
 
-Client-specific branding, contact details, URLs, public Supabase settings, and optional integrations must be empty placeholders or loaded from the client configuration. Never include private keys.
-
-## Completion checks
-
-- The empty storefront renders cleanly without sample client products or broken images.
-- Admin layout and all existing controls remain available.
-- Theme changes can be made in the design layer without changing order, auth, catalogue, or API logic.
-- All routes and interactions have regression coverage.
+See the extraction document for the full feature inventory, security requirements and regression gates. The actual modules and automated tests still need to be ported before this branch can be called reusable.
