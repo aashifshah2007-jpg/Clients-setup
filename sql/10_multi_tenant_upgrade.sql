@@ -25,7 +25,7 @@ create or replace function public.is_tenant_admin(p_tenant_id uuid)
 returns boolean language sql stable security definer set search_path=public,pg_temp
 as $$ select exists(select 1 from public.tenant_admins where tenant_id=p_tenant_id and user_id=(select auth.uid())); $$;
 revoke all on function public.is_tenant_admin(uuid) from public;
-grant execute on function public.is_tenant_admin(uuid) to anon,authenticated;
+grant execute on function public.is_tenant_admin(uuid) to authenticated;
 
 -- Keep old Kaydee data and schema intact, but assign every row to Kaydee.
 alter table public.kaydee_products add column if not exists tenant_id uuid references public.tenants(id);
